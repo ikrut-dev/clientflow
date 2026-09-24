@@ -1,0 +1,23 @@
+{
+  "name": "clientflow",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @clientflow/web",
+    "build": "npm run build --workspace @clientflow/web",
+    "lint": "npm run lint --workspace @clientflow/web",
+    "typecheck": "npm run typecheck --workspace @clientflow/web",
+    "test:e2e": "npm run test:e2e --workspace @clientflow/web",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.9.9"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

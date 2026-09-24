@@ -1,0 +1,9 @@
+package-lock.json
+uv.lock
+.next
+node_modules
+apps/api
+playwright-report
+test-results
+
+next-env.d.ts

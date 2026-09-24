@@ -1,0 +1,64 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: clientflow
+          POSTGRES_PASSWORD: clientflow
+          POSTGRES_DB: clientflow_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd 'pg_isready -U clientflow'
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://clientflow:clientflow@localhost:5432/clientflow_test
+      APP_ORIGIN: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.12.17'
+          enable-cache: true
+      - run: npm ci
+      - run: uv sync --project apps/api --frozen
+      - run: uv run --project apps/api ruff check apps/api
+      - run: uv run --project apps/api ruff format --check apps/api
+      - run: npm run lint && npm run typecheck && npm run format:check
+      - run: uv run pytest
+        working-directory: apps/api
+      - run: uv run pytest
+        working-directory: apps/api
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://clientflow:clientflow@localhost:5432/clientflow_test
+      - run: uv run alembic upgrade head && uv run alembic check
+        working-directory: apps/api
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Start apps and test
+        run: |
+          (cd apps/api && uv run uvicorn app.main:app --port 8000) > /tmp/api.log 2>&1 &
+          npm run start --workspace @clientflow/web > /tmp/web.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/api/health; then break; fi
+            sleep 2
+          done
+          npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-traces
+          path: apps/web/test-results
