@@ -2,6 +2,17 @@
 
 A shared workspace for client projects, requests, feedback, and approvals.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/login.png" width="46%" alt="Login" />
+  <img src="docs/overview.png" width="46%" alt="Workspace overview" />
+</p>
+<p align="center">
+  <img src="docs/project.png" width="46%" alt="Project view" />
+  <img src="docs/mobile.png" width="46%" alt="Mobile navigation" />
+</p>
+
 ## Run
 
 ```sh
