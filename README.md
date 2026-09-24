@@ -2,8 +2,6 @@
 
 A shared workspace for client projects, requests, feedback, and approvals.
 
-![Workspace overview](docs/overview.png)
-
 ## Run
 
 ```sh
