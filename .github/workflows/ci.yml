@@ -50,8 +50,12 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Start apps and test
         run: |
-          (cd apps/api && uv run uvicorn app.main:app --port 8000) > /tmp/api.log 2>&1 &
-          npm run start --workspace @clientflow/web > /tmp/web.log 2>&1 &
+          # Start the synced interpreter directly so uv can prune its cache after testing.
+          (cd apps/api && exec .venv/bin/python -m uvicorn app.main:app --port 8000) > /tmp/api.log 2>&1 &
+          api_pid=$!
+          (cd apps/web && exec node scripts/start.mjs) > /tmp/web.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 30); do
             if curl -fsS http://localhost:3000/api/health; then break; fi
             sleep 2
